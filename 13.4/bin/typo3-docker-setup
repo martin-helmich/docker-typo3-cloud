@@ -26,6 +26,8 @@ function run_typo3_setup() {
 function assert_directory_permissions() {
     echo "asserting directory permissions"
 
+    mkdir -p var public/fileadmin
+
     chown -R www-data:www-data var
     chown -R www-data:www-data public/fileadmin
 }
