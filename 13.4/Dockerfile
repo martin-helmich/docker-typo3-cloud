@@ -25,7 +25,7 @@ WORKDIR /var/www
 
 COPY composer.json /var/www/composer.json
 RUN mkdir packages && \
-    composer install && \
+    composer install --no-dev && \
     mkdir -p var config/system && \
     chown www-data:www-data var public
 
