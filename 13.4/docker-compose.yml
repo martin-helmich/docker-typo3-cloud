@@ -1,0 +1,56 @@
+# Docker image for TYPO3 CMS
+# Copyright (C) 2016-2025  Martin Helmich <martin.helmich@typo3.org>
+#                          and contributors <https://github.com/martin-helmich/docker-typo3/graphs/contributors>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+services:
+  typo3:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      - "TYPO3_DB_DRIVER=mysqli"
+      - "TYPO3_DB_USERNAME=${MYSQL_USER:-typo3}"
+      - "TYPO3_DB_PASSWORD=${MYSQL_PASSWORD:-password}"
+      - "TYPO3_DB_HOST=database"
+      - "TYPO3_DB_DBNAME=${MYSQL_DATABASE:-typo3}"
+      - "TYPO3_SETUP_ADMIN_EMAIL=martin.helmich@typo3.org"
+      - "TYPO3_SETUP_ADMIN_USERNAME=mhelmich"
+      - "TYPO3_SETUP_ADMIN_PASSWORD=Martin_123"
+      - "TYPO3_SETUP_CREATE_SITE=http://localhost"
+      - "TYPO3_CONF_SYS_reverseProxyIP=*"
+    depends_on:
+      - database
+    networks:
+      - backend
+  database:
+    image: mysql:8.0
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      - "MYSQL_USER=${MYSQL_USER:-typo3}"
+      - "MYSQL_PASSWORD=${MYSQL_PASSWORD:-password}"
+      - "MYSQL_DATABASE=${MYSQL_DATABASE:-typo3}"
+      - "MYSQL_RANDOM_ROOT_PASSWORD=yes"
+    networks:
+      - backend
+volumes:
+  database:
+  fileadmin:
+  typo3conf:
+  uploads:
+networks:
+  backend:
