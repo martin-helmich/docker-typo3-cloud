@@ -2,7 +2,8 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-> **⚠️ WORK IN PROGRESS**: This project is currently under active development and is **not recommended for production use** or any other usage at this time. APIs, configuration, and architecture may change without notice.
+> [!WARNING]
+> **WORK IN PROGRESS**: This project is currently under active development and is **not recommended for production use** or any other usage at this time. APIs, configuration, and architecture may change without notice.
 
 A cloud-native Docker image for TYPO3 CMS, designed for modern containerized deployments with focus on automation, scalability, and 12-factor app principles.
 
@@ -10,9 +11,9 @@ A cloud-native Docker image for TYPO3 CMS, designed for modern containerized dep
 
 This project is a complete reimagining of the [martin-helmich/docker-typo3](https://github.com/martin-helmich/docker-typo3) project with a cloud-native architecture:
 
-| Feature | docker-typo3 | docker-typo3-cloudnative |
+| Feature | docker-typo3 | docker-typo3-cloud |
 |---------|--------------|--------------------------|
-| **Architecture** | Single-layer image | Multi-layer base images (PHP → Nginx → TYPO3) |
+| **Architecture** | Single image | Multiple base images layered on top of each other (PHP → Nginx → TYPO3) |
 | **Process Management** | Supervisor | Mittnite (cloud-native init system) |
 | **Configuration** | Manual/volume-based | Environment variables + Go templates |
 | **Auto-Installation** | Manual web installer | Fully automated via environment variables |
@@ -31,7 +32,8 @@ This project is a complete reimagining of the [martin-helmich/docker-typo3](http
 
 ## Quick Start
 
-> **Note**: Remember, this is a work-in-progress. Use for testing/evaluation only.
+> [!NOTE]
+> Remember, this is a work-in-progress. Use for testing/evaluation only.
 
 ### Using Docker Compose
 
@@ -43,39 +45,9 @@ docker-compose up
 Access TYPO3 at http://localhost
 
 Default credentials (from `docker-compose.yml`):
-- **Username**: mhelmich
-- **Password**: Martin_123
-- **Email**: martin.helmich@typo3.org
-
-### Manual Docker Run
-
-```bash
-# Start database
-docker run -d --name typo3-db \
-  -e MYSQL_DATABASE=typo3 \
-  -e MYSQL_USER=typo3 \
-  -e MYSQL_PASSWORD=password \
-  -e MYSQL_RANDOM_ROOT_PASSWORD=yes \
-  mysql:8.0 \
-  --character-set-server=utf8mb4 \
-  --collation-server=utf8mb4_unicode_ci
-
-# Build and run TYPO3
-cd 13.4
-docker build -t typo3:13.4 .
-docker run -d --name typo3 \
-  --link typo3-db:database \
-  -p 80:80 \
-  -e TYPO3_DB_HOST=database \
-  -e TYPO3_DB_USERNAME=typo3 \
-  -e TYPO3_DB_PASSWORD=password \
-  -e TYPO3_DB_DBNAME=typo3 \
-  -e TYPO3_SETUP_ADMIN_EMAIL=admin@example.com \
-  -e TYPO3_SETUP_ADMIN_USERNAME=admin \
-  -e TYPO3_SETUP_ADMIN_PASSWORD=changeme \
-  -e TYPO3_SETUP_CREATE_SITE=http://localhost \
-  typo3:13.4
-```
+- **Username**: admin
+- **Password**: Admin_1234
+- **Email**: admin@typo3.example
 
 ## Architecture
 
@@ -118,23 +90,15 @@ You can build your own TYPO3 images on top of the base images provided by this r
 my-typo3-project/
 ├── Dockerfile
 ├── composer.json
-├── packages/
-│   ├── my_sitepackage/
-│   │   ├── composer.json
-│   │   └── ...
-│   └── my_extension/
-│       ├── composer.json
-│       └── ...
-├── bin/
-│   └── typo3-docker-setup
-├── templates/
-│   └── config/
-│       └── system/
-│           ├── settings.template.php
-│           └── additional.template.php
-└── etc/
-    └── mittnite.d/
-        └── typo3-setup.hcl
+├── config/
+│   └── sites/
+└── packages/
+    ├── my_sitepackage/
+    │   ├── composer.json
+    │   └── ...
+    └── my_extension/
+        ├── composer.json
+        └── ...
 ```
 
 ### Custom `Dockerfile`
@@ -155,14 +119,7 @@ COPY composer.json /var/www/composer.json
 COPY packages/ /var/www/packages/
 
 # Install TYPO3 and dependencies
-RUN composer install && \
-    mkdir -p var config/system && \
-    chown www-data:www-data var public
-
-# Copy setup scripts and configuration templates
-COPY bin/typo3-docker-setup /usr/local/bin/typo3-docker-setup
-COPY templates /usr/share/typo3/templates
-COPY etc/mittnite.d/typo3-setup.hcl /etc/mittnite.d/typo3-setup.hcl
+RUN composer install --no-dev
 
 # (Optional) Copy pre-configured site configuration
 # COPY config/sites /var/www/config/sites
@@ -210,71 +167,6 @@ Reference your local packages in the `repositories` section and include them in 
 }
 ```
 
-### Local Package `composer.json` Example
-
-Each package in `packages/` needs its own `composer.json`:
-
-```json
-{
-  "name": "your-vendor/my-sitepackage",
-  "type": "typo3-cms-extension",
-  "description": "My TYPO3 site package",
-  "require": {
-    "typo3/cms-core": "^13.4"
-  },
-  "autoload": {
-    "psr-4": {
-      "YourVendor\\MySitepackage\\": "Classes/"
-    }
-  },
-  "extra": {
-    "typo3/cms": {
-      "extension-key": "my_sitepackage"
-    }
-  }
-}
-```
-
-### Setup Files
-
-You'll need to copy the setup script and configuration templates from this repository:
-
-**`bin/typo3-docker-setup`**: Copy from `13.4/bin/typo3-docker-setup`
-
-**`templates/config/system/settings.template.php`**: Copy from `13.4/templates/config/system/settings.template.php`
-
-**`templates/config/system/additional.template.php`**: Copy from `13.4/templates/config/system/additional.template.php`
-
-**`etc/mittnite.d/typo3-setup.hcl`**: Copy from `13.4/etc/mittnite.d/typo3-setup.hcl`
-
-You can customize these files for your specific needs.
-
-### Build and Run Your Custom Image
-
-```bash
-docker build -t your-company/typo3:13.4 .
-
-docker run -d --name typo3 \
-  -p 80:80 \
-  -e TYPO3_DB_HOST=database \
-  -e TYPO3_DB_USERNAME=typo3 \
-  -e TYPO3_DB_PASSWORD=password \
-  -e TYPO3_DB_DBNAME=typo3 \
-  -e TYPO3_SETUP_ADMIN_EMAIL=admin@example.com \
-  -e TYPO3_SETUP_ADMIN_USERNAME=admin \
-  -e TYPO3_SETUP_ADMIN_PASSWORD=changeme \
-  -e TYPO3_SETUP_CREATE_SITE=http://localhost \
-  your-company/typo3:13.4
-```
-
-### Tips for Custom Images
-
-- **Layer caching**: Copy `composer.json` before `packages/` to optimize Docker layer caching
-- **Development workflow**: Use `@dev` version constraint for local packages
-- **Site packages**: Keep your site configuration, templates, and assets in a site package
-- **Version pinning**: Pin third-party extensions to specific versions for reproducibility
-- **Multi-stage builds**: Consider using multi-stage builds to reduce final image size
-
 ## Configuration
 
 ### Environment Variables
@@ -304,6 +196,10 @@ docker run -d --name typo3 \
 #### System
 
 - `TYPO3_SERVER_TYPE` - Server type identifier (default: `other`)
+
+#### Generic `TYPO3_CONF_VARS`
+
+Any environment variable prefixed `TYPO3_CONF_` will automatically be mapped into a `TYPO3_CONF_VARS` setting. For example, `TYPO3_CONF_SYS_trustedHostsPattern` will be mapped to `$GLOBALS["TYPO3_CONF_VARS"]["SYS"]["trustedHostsPattern"]`.
 
 ### Configuration Templates
 
