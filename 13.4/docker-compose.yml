@@ -31,8 +31,12 @@ services:
       - "TYPO3_SETUP_ADMIN_PASSWORD=Martin_123"
       - "TYPO3_SETUP_CREATE_SITE=http://localhost"
       - "TYPO3_CONF_SYS_reverseProxyIP=*"
+      - "TYPO3_CONF_SYS_trustedHostsPattern=.*"
+      - "TYPO3_REDIS_HOST=redis"
+      - "TYPO3_REDIS_PORT=6379"
     depends_on:
       - database
+      - redis
     networks:
       - backend
   database:
@@ -47,8 +51,18 @@ services:
       - "MYSQL_RANDOM_ROOT_PASSWORD=yes"
     networks:
       - backend
+    volumes:
+      - database:/var/lib/mysql
+  redis:
+    image: redis:8-alpine
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
+    volumes:
+      - redis:/data
+    networks:
+      - backend
 volumes:
   database:
+  redis:
   fileadmin:
   typo3conf:
   uploads:
