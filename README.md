@@ -62,7 +62,7 @@ martinhelmich/typo3-base-php:8.4 (PHP-FPM + extensions)
     ↓
 martinhelmich/typo3-base-nginx:8.4 (Nginx + Mittnite)
     ↓
-typo3:13.4 (TYPO3 CMS + configuration)
+martinhelmich/typo3-cloud:13.4 (TYPO3 CMS + configuration)
 ```
 
 **Benefits**:
