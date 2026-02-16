@@ -1,0 +1,22 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  Helmich\TYPO3ContainerInit\:
+    resource: '../Classes/*'
+
+  Helmich\TYPO3ContainerInit\Command\EntrypointCommand:
+    tags:
+      - name: console.command
+        command: 'docker:entrypoint'
+        description: >
+          Initialize the TYPO3 instance in the container, including database setup and configuration.
+        schedulable: false
+  Helmich\TYPO3ContainerInit\Command\SetupStatusCommand:
+    tags:
+      - name: console.command
+        command: 'docker:setup-status'
+        description: 'Check the status of the setup process'
+        schedulable: false

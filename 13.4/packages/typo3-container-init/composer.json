@@ -1,0 +1,28 @@
+{
+    "name": "helmich/typo3-container-init",
+    "description": "Init tools for running TYPO3 in self-bootstrapping containers",
+    "type": "typo3-cms-framework",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Helmich\\TYPO3ContainerInit\\": "Classes/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Martin Helmich",
+            "email": "martin.helmich@typo3.org"
+        }
+    ],
+    "require": {},
+    "extra": {
+        "typo3/cms": {
+            "Package": {
+                "protected": true,
+                "partOfFactoryDefault": true,
+                "partOfMinimalUsableSystem": true
+            },
+            "extension-key": "container_init"
+        }
+    }
+}
