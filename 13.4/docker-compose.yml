@@ -21,50 +21,50 @@ services:
     ports:
       - "81:80"
     environment:
-#      - "TYPO3_DB_DRIVER=mysqli"
-#      - "TYPO3_DB_USERNAME=${MYSQL_USER:-typo3}"
-#      - "TYPO3_DB_PASSWORD=${MYSQL_PASSWORD:-password}"
-#      - "TYPO3_DB_HOST=database"
-#      - "TYPO3_DB_DBNAME=${MYSQL_DATABASE:-typo3}"
+      - "TYPO3_DB_DRIVER=mysqli"
+      - "TYPO3_DB_USERNAME=${MYSQL_USER:-typo3}"
+      - "TYPO3_DB_PASSWORD=${MYSQL_PASSWORD:-password}"
+      - "TYPO3_DB_HOST=database"
+      - "TYPO3_DB_DBNAME=${MYSQL_DATABASE:-typo3}"
       - "TYPO3_SETUP_ADMIN_EMAIL=admin@typo3.example"
       - "TYPO3_SETUP_ADMIN_USERNAME=admin"
       - "TYPO3_SETUP_ADMIN_PASSWORD=Admin_1234"
       - "TYPO3_SETUP_CREATE_SITE=http://localhost"
       - "TYPO3_CONF_SYS_reverseProxyIP=*"
 #      - "TYPO3_CONF_SYS_trustedHostsPattern=.*"
-#      - "TYPO3_REDIS_HOST=redis"
-#      - "TYPO3_REDIS_PORT=6379"
-#    depends_on:
-#      - database
-#      - redis
+      - "TYPO3_REDIS_HOST=redis"
+      - "TYPO3_REDIS_PORT=6379"
+    depends_on:
+      - database
+      - redis
     networks:
       - backend
-#  database:
-#    image: mysql:8.0
-#    command:
-#      - --character-set-server=utf8mb4
-#      - --collation-server=utf8mb4_unicode_ci
-#    environment:
-#      - "MYSQL_USER=${MYSQL_USER:-typo3}"
-#      - "MYSQL_PASSWORD=${MYSQL_PASSWORD:-password}"
-#      - "MYSQL_DATABASE=${MYSQL_DATABASE:-typo3}"
-#      - "MYSQL_RANDOM_ROOT_PASSWORD=yes"
-#    networks:
-#      - backend
-#    volumes:
-#      - database:/var/lib/mysql
-#  redis:
-#    image: redis:8-alpine
-#    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
-#    volumes:
-#      - redis:/data
-#    networks:
-#      - backend
-#volumes:
-#  database:
-#  redis:
-#  fileadmin:
-#  typo3conf:
-#  uploads:
+    volumes:
+      - fileadmin:/var/www/html/public/fileadmin
+  database:
+    image: mysql:8.0
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      - "MYSQL_USER=${MYSQL_USER:-typo3}"
+      - "MYSQL_PASSWORD=${MYSQL_PASSWORD:-password}"
+      - "MYSQL_DATABASE=${MYSQL_DATABASE:-typo3}"
+      - "MYSQL_RANDOM_ROOT_PASSWORD=yes"
+    networks:
+      - backend
+    volumes:
+      - database:/var/lib/mysql
+  redis:
+    image: redis:8-alpine
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
+    volumes:
+      - redis:/data
+    networks:
+      - backend
+volumes:
+  database:
+  redis:
+  fileadmin:
 networks:
   backend:
