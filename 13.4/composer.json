@@ -11,7 +11,12 @@
 		"platform": {
 			"php": "8.4.0"
 		},
-		"sort-packages": true
+		"sort-packages": true,
+        "audit": {
+            "ignore": {
+                "PKSA-y2cr-5h3j-g3ys": "Disputed; see https://github.com/firebase/php-jwt/issues/620"
+            }
+        }
 	},
 	"require": {
 		"typo3/cms-backend": "^13.4",
