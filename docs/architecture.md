@@ -9,6 +9,20 @@ Main goals:
 1. Provide integrators with a stable base image to build project-specific Docker images (adding custom extensions, themes, and configuration)
 2. Provide interested potential users the possibility to quickly try out TYPO3 (ideally with the TYPO3 v14 Camino theme preinstalled) 
 
+### Principles
+
+- **Sane defaults, opinionated beyond that.** The image ships with carefully chosen defaults that work for most use cases. While configuration is possible via environment variables, the image does not aim to support every possible deployment scenario — it favors proven patterns (Nginx + PHP-FPM, Mittnite, Redis) over maximum flexibility.
+
+- **Zero-configuration for evaluation.** A user should be able to run `docker run typo3/typo3` and get a working TYPO3 instance without providing any environment variables. SQLite as the default database and auto-installation enabled by default make this possible.
+
+- **Secure in production, lenient in development.** The `TYPO3_CONTEXT` variable controls strictness: Development mode allows defaults and skips validation for quick local testing; Production mode enforces secure configuration (encryption keys, credentials) and refuses to start if requirements are not met.
+
+- **12-factor app compliance.** Configuration flows through environment variables, logs go to stdout/stderr, the container is stateless, and backing services (database, Redis) are attached via configuration. This enables deployment on any container platform without modification.
+
+- **Extensibility over minimalism.** The image prioritizes ease of extension over minimal image size. A full Debian base with package manager allows derived images to install additional packages. Mittnite configuration in `/etc/mittnite.d/` can be extended or overridden. The `typo3-container-init` extension can be replaced entirely.
+
+- **Fail fast, fail loud.** The container validates its environment at startup and fails immediately with clear error messages if misconfigured, rather than starting in a broken state. Warnings about transient storage are surfaced both at startup and in the TYPO3 backend.
+
 ### Functional goals
 
 #### Supported database platforms
@@ -82,6 +96,7 @@ Main goals:
 - **Built-in database server.** The container does not include a database server (except SQLite for evaluation). External database services should be used for production.
 - **Horizontal scaling coordination.** The image does not include mechanisms for coordinating state across multiple replicas (e.g., distributed cache invalidation). However, the image should make horizontal scaling as easy as possible by facilitating shared caches (Redis) and network file systems.
 - **Opinionated towards battle-proven best practices, no maximum flexibility.** This image contains a curated and opinionated set best practices and tool selections that have proven to work well in production environments (NGINX + PHP-FPM). Variants for other webservers or other PHP environments may be added at a later time, but are not the primary goal at this moment.
+- **Distroless images.** While distroless images offer a smaller attack surface and reduced image size, they are explicitly not a goal. The base images retain a full Debian distribution with package manager (`apt`) to allow users building derived images to install additional system packages as needed (e.g., additional PHP extensions, command-line tools, or libraries required by TYPO3 extensions).
 - **Backward compatibility with legacy images.** This is a new architecture and does not aim to be a drop-in replacement for existing `martinhelmich/docker-typo3` images.
 
 
