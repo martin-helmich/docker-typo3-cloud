@@ -1,6 +1,6 @@
 <?php
 $redisHost = getenv('TYPO3_REDIS_HOST');
-$redisPort = getenv('TYPO3_REDIS_PORT');
+$redisPort = intval(getenv('TYPO3_REDIS_PORT'));
 
 if ($redisHost && $redisPort) {
 	$redisCaches = [
