@@ -3,17 +3,14 @@
 namespace Helmich\TYPO3ContainerInit\Service;
 
 use Doctrine\DBAL\DriverManager;
+use Helmich\TYPO3ContainerInit\DTO\SetupParameters;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 
 class DatabaseInitialization
 {
-	public function isDatabaseAlreadySetUp(): bool
+	public function isDatabaseAlreadySetUp(SetupParameters $params): bool
 	{
-		$connectionParams = $GLOBALS['TYPO3_CONF_VARS']['DB']['Connections'][ConnectionPool::DEFAULT_CONNECTION_NAME];
-		if ($connectionParams === null) {
-			return false;
-		}
-
+		$connectionParams = $params->buildDatabaseConnectionParams();
 		$connection = DriverManager::getConnection($connectionParams);
 
 		try {

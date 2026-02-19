@@ -158,7 +158,7 @@ class EntrypointCommand extends Command
 
 	private function runSetup(OutputInterface $output, SetupParameters $params): void
 	{
-		if ($this->databaseInitialization->isDatabaseAlreadySetUp()) {
+		if ($this->databaseInitialization->isDatabaseAlreadySetUp($params)) {
 			$this->writeSuccess($output, 'Database is already set up; skipping setup');
 			return;
 		}
